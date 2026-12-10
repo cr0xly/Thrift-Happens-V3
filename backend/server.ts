@@ -50,43 +50,48 @@ server.get("/data", async (request, response) => {
 });
 
 //POST route to add a clothing item to the DB
-server.post("/data", async (request, response) => {
-  const {
-    id,
-    name,
-    image,
-    fit,
-    category,
-    size,
-    color,
-    description,
-    price,
-    quantity,
-    itemQuantity,
-  } = request.body;
-  const newArticle = new ClothesItem({
-    id,
-    name,
-    image,
-    fit,
-    category,
-    size,
-    color,
-    description,
-    price,
-    quantity,
-    itemQuantity,
-  });
-  try {
-    await newArticle.save();
-    response.status(201).send({
-      message: `The new item with id ${id} has been added sucessfully`,
+server.post(
+  "/data",
+  authenticateUser,
+  requireAdmin,
+  async (request, response) => {
+    const {
+      id,
+      name,
+      image,
+      fit,
+      category,
+      size,
+      color,
+      description,
+      price,
+      quantity,
+      itemQuantity,
+    } = request.body;
+    const newArticle = new ClothesItem({
+      id,
+      name,
+      image,
+      fit,
+      category,
+      size,
+      color,
+      description,
+      price,
+      quantity,
+      itemQuantity,
     });
-  } catch (error) {
-    console.log(error);
-    response.status(500).send(error);
-  }
-});
+    try {
+      await newArticle.save();
+      response.status(200).send({
+        message: `The new item with id ${id} has been added sucessfully`,
+      });
+    } catch (error) {
+      console.log(error);
+      response.status(500).send(error);
+    }
+  },
+);
 
 //DELETE route to delete one clothing article by id
 server.delete(
@@ -100,7 +105,7 @@ server.delete(
     try {
       await ClothesItem.findOneAndDelete({ id });
       response
-        .status(201)
+        .status(200)
         .send({ message: `Item with ID ${id} has been successfully deleted` });
     } catch (error) {
       console.log(error);
@@ -117,11 +122,10 @@ server.patch(
   async (request, response) => {
     const id = Number(request.params.id);
     const clothesArticle = request.body;
-    console.log(clothesArticle);
     try {
       await ClothesItem.findOneAndUpdate({ id }, { ...clothesArticle });
       response
-        .status(201)
+        .status(200)
         .send({ message: `Item with id ${id} has been patched successfully` });
     } catch (error) {
       console.log(error);
@@ -151,6 +155,9 @@ server.post("/register", async (req, res) => {
     ) {
       return res.status(409).send({ message: "Username already exists" });
     }
+    return res.status(500).send({
+      message: "Unable to register. Please try again.",
+    });
   }
 });
 

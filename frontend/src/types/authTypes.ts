@@ -21,7 +21,7 @@ export interface useAuthFormReturn {
   handleOnSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
 }
 
-export interface FormComponentProps extends useAuthFormReturn {
+export interface AuthFormComponentProps extends useAuthFormReturn {
   currentPage: string;
   nextPage: AuthMode;
 }
