@@ -5,6 +5,7 @@ import NavBar from "./NavBar";
 import CheckoutContainer from "./CheckoutContainer";
 import axios from "axios";
 import FormComponent from "./FormComponent";
+import getAuthorHeader from "../util/getAuthHeaders";
 
 // interface ThriftHappensAppProps {
 //   products: ClothingProduct[];
@@ -232,10 +233,14 @@ export default function ThriftHappensApp() {
     if (clothesArticle.id === -1) {
       try {
         await axios
-          .post("http:///localhost:3000/data", {
-            ...clothesArticle,
-            id: parseInt((Math.random() * 10000 + 50).toFixed(0)),
-          })
+          .post(
+            "http:///localhost:3000/data",
+            {
+              ...clothesArticle,
+              id: parseInt((Math.random() * 10000 + 50).toFixed(0)),
+            },
+            getAuthorHeader(),
+          )
           .then((response) => setResponseMessage(response.data.message));
 
         await getProductsFromDB();
@@ -261,6 +266,7 @@ export default function ThriftHappensApp() {
           .patch(
             `http://localhost:3000/data/${clothesArticle.id}`,
             clothesArticle,
+            getAuthorHeader(),
           )
           .then((response) => setResponseMessage(response.data.message))
           .then(() => getProductsFromDB());
@@ -286,7 +292,7 @@ export default function ThriftHappensApp() {
   async function handleDeleteItem(id: number) {
     try {
       await axios
-        .delete(`http://localhost:3000/data/${id}`)
+        .delete(`http://localhost:3000/data/${id}`, getAuthorHeader())
         .then((response) => setResponseMessage(response.data.message))
         .then(() => getProductsFromDB());
     } catch (error) {

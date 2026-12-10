@@ -1,0 +1,44 @@
+import { useNavigate } from "react-router-dom";
+import type { FormComponentProps } from "../types/authTypes.ts";
+
+export default function AuthFormComponent({
+  formData,
+  handleOnChange,
+  handleOnSubmit,
+  currentPage,
+  nextPage,
+  postResponse,
+  loading,
+}: FormComponentProps) {
+  const navigate = useNavigate();
+  return (
+    <div>
+      <h2>{currentPage}</h2>
+      <form onSubmit={handleOnSubmit}>
+        <label htmlFor="username">Username: </label>
+        <input
+          type="text"
+          name="username"
+          value={formData.username}
+          onChange={handleOnChange}
+        />
+        <br />
+        <label htmlFor="password">Password: </label>
+        <input
+          type="password"
+          name="password"
+          id="password"
+          value={formData.password}
+          onChange={handleOnChange}
+        />
+        <button disabled={loading}>
+          {loading ? "Please wait..." : "Submit"}
+        </button>
+      </form>
+      <p>{postResponse}</p>
+      <button onClick={() => navigate(`/${nextPage}`)}>
+        {nextPage === "login" ? "Go to Login" : "Go to Register"}
+      </button>
+    </div>
+  );
+}
